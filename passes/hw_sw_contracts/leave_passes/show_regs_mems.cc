@@ -64,16 +64,13 @@ struct ShowRegsMemsPass : public Pass {
 
         // log("---------------------------------Original memorys------------------------------------------\n");
         for (auto &it : main_module->memories) {
-            // dump_memory(cout, "  ", it.second);
-            std::string attr = (it.second->attributes[ID::src]).decode_string();
-            //cout << attr;
-            std::vector<string> attr_v = split(attr, "|");
-            std::string filename;
-            if ((attr_v).size() == 1 )
-                filename = (split(attr_v[0],".v"))[0] + ".v";
-            else
-                filename = (split(attr_v[1],".v"))[0] + ".v";
-            regs_mems << "Memories " << it.second->name.unescape() << " " << it.second->width << " " << it.second->size <<" " << filename <<"\n";
+            // src looks like "path:line.col-line.col"; several locations are joined with '|'
+            std::vector<string> attr_v = split(it.second->get_src_attribute(), "|");
+            std::string loc = attr_v.empty() ? "" : attr_v[attr_v.size() == 1 ? 0 : 1];
+            std::string filename = loc.substr(0, loc.find(':'));   // drop ":line.col"
+            if (filename.empty())
+                filename = "<no-src>";
+            regs_mems << "Memories " << it.second->name.unescape() << " " << it.second->width << " " << it.second->size << " " << filename << "\n";
         }
 
         // log("---------------------------------Original wires and registers------------------------------------------\n");
